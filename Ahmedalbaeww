@@ -1,0 +1,72 @@
+import streamlit as st
+
+st.set_page_config(page_title="تسجيل درجات الطلاب", layout="centered")
+
+st.title("تسجيل درجات الـ CA")
+
+num_pupils = st.number_input(
+    "عدد الطلاب",
+    min_value=1,
+    max_value=50,
+    value=3,
+    step=1
+)
+
+records = []
+failed = []
+failed_count = 0
+
+if st.button("ابدأ إدخال الدرجات"):
+    for i in range(int(num_pupils)):
+        with st.container(border=True):
+            st.subheader(f"الطالب رقم {i+1}")
+            name = st.text_input("الاسم", key=f"name_{i}")
+            
+            activity = st.number_input(
+                "درجة النشاط (0-25)",
+                min_value=0,
+                max_value=25,
+                value=0,
+                key=f"act_{i}"
+            )
+            attendance = st.number_input(
+                "درجة الحضور (0-5)",
+                min_value=0,
+                max_value=5,
+                value=0,
+                key=f"att_{i}"
+            )
+            tma = st.number_input(
+                "درجة TMA (0-20)",
+                min_value=0,
+                max_value=20,
+                value=0,
+                key=f"tma_{i}"
+            )
+            
+            ca = activity + attendance + tma
+            
+            records.append([name or "غير مدخل", activity, attendance, tma, ca])
+            
+            if ca < 15:
+                failed_count += 1
+                failed.append(f"{name or 'غير مدخل'} → {ca}")
+
+    if records:
+        st.subheader("القائمة الكاملة")
+        st.dataframe(records, use_container_width=True, hide_index=True, column_config={
+            0: "الاسم",
+            1: "نشاط",
+            2: "حضور",
+            3: "TMA",
+            4: "المجموع (CA)"
+        })
+        
+        st.write(f"**عدد الطلاب الراسبين (أقل من 15):** {failed_count}")
+        
+        if failed:
+            st.subheader("الراسبين")
+            for f in failed:
+                st.error(f)
+        else:
+            st.success("مبروك! لا يوجد راسبين 🎉")
